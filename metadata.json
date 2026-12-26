@@ -1,0 +1,6 @@
+{
+  "name": "ZARA AI",
+  "description": "Multilingual personal voice & Android AI assistant supporting Urdu, Hindi, English, and Sindhi with hands-free wake-word activation, online intelligence, AI creative tools, and responsible device controls.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

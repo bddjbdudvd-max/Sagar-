@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-body: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Arabic", "Noto Nastaliq Urdu", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --surface-canvas: #EEF2FF;
+    --surface-card: rgba(255, 255, 255, 0.72);
+    --surface-elevated: rgba(255, 255, 255, 0.9);
+    --border-subtle: rgba(76, 29, 149, 0.12);
+    --text-primary: #0B1020;
+    --text-secondary: #475569;
+  }
+
+  .dark {
+    --surface-canvas: #03030A;
+    --surface-card: rgba(14, 16, 36, 0.56);
+    --surface-elevated: rgba(22, 26, 56, 0.72);
+    --border-subtle: rgba(139, 92, 246, 0.22);
+    --text-primary: #F5F7FF;
+    --text-secondary: #9CA9CE;
+  }
+
+  html {
+    font-family: var(--font-body);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.rtl-text {
+  direction: rtl;
+  text-align: right;
+  font-family: "Noto Nastaliq Urdu", "Noto Sans Arabic", "Plus Jakarta Sans", sans-serif;
+  line-height: 2;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe-area spacing for OnePlus / Android gesture navigation bars */
+.pb-safe {
+  padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.25rem, env(safe-area-inset-top));
+}
+
+/* Sleek glass surfaces */
+.zara-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(99, 102, 241, 0.14);
+}
+
+.dark .zara-glass {
+  background: rgba(12, 13, 30, 0.58);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.zara-glass-strong {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(99, 102, 241, 0.18);
+}
+
+.dark .zara-glass-strong {
+  background: rgba(9, 10, 24, 0.78);
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Atmospheric deep obsidian + purple + neon blue backdrop */
+.zara-backdrop {
+  background-color: #EEF2FF;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 15% 10%, rgba(139, 92, 246, 0.18), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 85% 20%, rgba(56, 189, 248, 0.16), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 50% 95%, rgba(99, 102, 241, 0.14), transparent 70%);
+}
+
+.dark .zara-backdrop {
+  background-color: #03030A;
+  background-image:
+    radial-gradient(ellipse 58% 48% at 16% 12%, rgba(124, 58, 237, 0.3), transparent 66%),
+    radial-gradient(ellipse 55% 46% at 84% 18%, rgba(37, 99, 235, 0.26), transparent 64%),
+    radial-gradient(ellipse 60% 50% at 52% 92%, rgba(56, 189, 248, 0.16), transparent 68%),
+    radial-gradient(ellipse 40% 40% at 50% 46%, rgba(147, 51, 234, 0.16), transparent 72%);
+}
+
+/* Neon glowing microphone orb */
+.zara-mic-orb {
+  background: radial-gradient(circle at 30% 25%, #A78BFA 0%, #7C3AED 36%, #2563EB 78%, #0EA5E9 100%);
+  box-shadow:
+    0 0 28px rgba(124, 58, 237, 0.55),
+    0 0 60px rgba(37, 99, 235, 0.38),
+    inset 0 2px 10px rgba(255, 255, 255, 0.42);
+}
+
+.zara-mic-orb-active {
+  background: radial-gradient(circle at 30% 25%, #67E8F9 0%, #3B82F6 38%, #7C3AED 82%, #A855F7 100%);
+  box-shadow:
+    0 0 38px rgba(56, 189, 248, 0.8),
+    0 0 88px rgba(124, 58, 237, 0.62),
+    inset 0 2px 14px rgba(255, 255, 255, 0.55);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.32);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}
+
+/* 3D Holographic Orbital & Motion Keyframes (GPU-composited only) */
+@keyframes zara-orbit-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes zara-orbit-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes zara-gyro-a {
+  0% { transform: rotateX(68deg) rotateY(16deg) rotateZ(0deg); }
+  100% { transform: rotateX(68deg) rotateY(16deg) rotateZ(360deg); }
+}
+
+@keyframes zara-gyro-b {
+  0% { transform: rotateX(62deg) rotateY(-38deg) rotateZ(360deg); }
+  100% { transform: rotateX(62deg) rotateY(-38deg) rotateZ(0deg); }
+}
+
+@keyframes zara-gyro-c {
+  0% { transform: rotateX(78deg) rotateY(48deg) rotateZ(0deg); }
+  100% { transform: rotateX(78deg) rotateY(48deg) rotateZ(360deg); }
+}
+
+@keyframes zara-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes zara-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes zara-wave-ring {
+  0% { transform: scale(0.92); opacity: 0.8; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+@keyframes zara-bar {
+  0%, 100% { transform: scaleY(0.24); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes zara-aurora-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+  50% { transform: translate3d(0, -18px, 0) scale(1.08); opacity: 1; }
+}
+
+.animate-zara-orbit { animation: zara-orbit-slow 16s linear infinite; }
+.animate-zara-orbit-fast { animation: zara-orbit-slow 4s linear infinite; }
+.animate-zara-orbit-reverse { animation: zara-orbit-reverse 11s linear infinite; }
+.animate-zara-gyro-a { animation: zara-gyro-a 9s linear infinite; }
+.animate-zara-gyro-b { animation: zara-gyro-b 12s linear infinite; }
+.animate-zara-gyro-c { animation: zara-gyro-c 15s linear infinite; }
+.animate-zara-float { animation: zara-float 5.2s ease-in-out infinite; }
+.animate-zara-breathe { animation: zara-breathe 4.2s ease-in-out infinite; }
+.animate-zara-wave { animation: zara-wave-ring 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.animate-zara-bar { animation: zara-bar 0.78s ease-in-out infinite; transform-origin: center; }
+.animate-zara-aurora { animation: zara-aurora-drift 10s ease-in-out infinite; }
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-zara-orbit,
+  .animate-zara-orbit-fast,
+  .animate-zara-orbit-reverse,
+  .animate-zara-gyro-a,
+  .animate-zara-gyro-b,
+  .animate-zara-gyro-c,
+  .animate-zara-float,
+  .animate-zara-breathe,
+  .animate-zara-wave,
+  .animate-zara-bar,
+  .animate-zara-aurora {
+    animation: none;
+  }
+}

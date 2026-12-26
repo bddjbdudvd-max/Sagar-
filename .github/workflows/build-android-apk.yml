@@ -1,0 +1,147 @@
+name: Build ZARA AI Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Hosted ZARA AI backend HTTPS URL (no trailing slash)'
+        required: false
+        default: 'https://ais-pre-qlcskwlsr2rkydyo6ytgtq-1056815644447.asia-east1.run.app'
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Compile Capacitor Android APK (Android 14)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 17 (for Capacitor Android 6 / Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK (API 34 / Android 14)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Install web dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Install Capacitor Android packages
+        run: |
+          npm install --legacy-peer-deps @capacitor/core@^6.2.0 @capacitor/android@^6.2.0
+          npm install --legacy-peer-deps -D @capacitor/cli@^6.2.0
+
+      - name: Build production web bundle (ZARA AI UI + backend URL)
+        env:
+          VITE_API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://ais-pre-qlcskwlsr2rkydyo6ytgtq-1056815644447.asia-east1.run.app' }}
+        run: |
+          echo "Building ZARA AI pointing to backend: $VITE_API_BASE_URL"
+          npm run build
+          test -f dist/index.html
+          test -f dist/manifest.webmanifest
+          test -d dist/src/assets/images
+
+      - name: Initialize & sync Capacitor Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Configure Android 14 permissions in AndroidManifest.xml
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest_path.read_text(encoding="utf-8")
+          perms = [
+              "android.permission.INTERNET",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.CAMERA",
+              "android.permission.WAKE_LOCK",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+          ]
+          missing = [
+              f'    <uses-permission android:name="{p}" />'
+              for p in perms
+              if p not in text
+          ]
+          if missing:
+              text = text.replace("<application", "\n".join(missing) + "\n\n    <application", 1)
+              manifest_path.write_text(text, encoding="utf-8")
+              print("Injected permissions:", perms)
+          else:
+              print("All required permissions already present.")
+          PY
+
+      - name: Apply ZARA AI app icon to Android launcher mipmaps
+        run: |
+          if [ -f "public/pwa-512x512.png" ] && command -v convert >/dev/null 2>&1; then
+            for dir_size in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+              dir="${dir_size%%:*}"
+              sz="${dir_size##*:}"
+              target="android/app/src/main/res/$dir"
+              if [ -d "$target" ]; then
+                convert public/pwa-512x512.png -resize "${sz}x${sz}" "$target/ic_launcher.png"
+                convert public/pwa-512x512.png -resize "${sz}x${sz}" "$target/ic_launcher_round.png"
+                convert public/pwa-512x512.png -resize "${sz}x${sz}" "$target/ic_launcher_foreground.png"
+              fi
+            done
+          fi
+
+      - name: Build Debug APK with Gradle
+        working-directory: android
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify APK output & checksum
+        id: verify_apk
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK_PATH"
+          cp "$APK_PATH" ZARA-AI-Android14.apk
+          ls -lh ZARA-AI-Android14.apk
+          sha256sum ZARA-AI-Android14.apk
+          echo "apk_size=$(du -h ZARA-AI-Android14.apk | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK as GitHub Actions Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZARA-AI-Android-APK
+          path: ZARA-AI-Android14.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish direct-download APK to GitHub Releases
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: zara-ai-apk-latest
+          name: ZARA AI Android APK (Latest Cloud Build)
+          body: |
+            Automated Capacitor Android cloud build for **ZARA AI** (Android 14 ready).
+            - Size: ${{ steps.verify_apk.outputs.apk_size }}
+            - File: `ZARA-AI-Android14.apk`
+            - Backend: `${{ github.event.inputs.api_base_url || 'https://ais-pre-qlcskwlsr2rkydyo6ytgtq-1056815644447.asia-east1.run.app' }}`
+            - Tap `ZARA-AI-Android14.apk` below on your OnePlus 9 5G to download and install directly.
+          files: ZARA-AI-Android14.apk
+          make_latest: 'true'
